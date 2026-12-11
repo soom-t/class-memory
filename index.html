@@ -685,9 +685,12 @@
     /* ---------- 실시간 통계 ---------- */
     function listenStats() {
       if (!firebaseReady) return;
-      db.doc('stats/summary').onSnapshot(
+      // stats/{사람id} 문서에 편지 개수만 따로 담아 둔다 (사진 없이 가볍게 읽기 위해)
+      db.collection('stats').onSnapshot(
         (snap) => {
-          stats = (snap.exists && snap.data().counts) ? snap.data().counts : {};
+          const next = {};
+          snap.docs.forEach(d => { next[d.id] = Number(d.data().count || 0); });
+          stats = next;
           renderRoster();
           if (currentPerson) updateCountBadge();
         },
@@ -945,10 +948,8 @@
 
     /* ---------- 쓰기 ---------- */
     function bumpStats(batch, targetId, delta) {
-      const ref = db.doc('stats/summary');
-      const payload = {};
-      payload['counts.' + targetId] = firebase.firestore.FieldValue.increment(delta);
-      batch.set(ref, payload, { merge: true });
+      const ref = db.collection('stats').doc(targetId);
+      batch.set(ref, { count: firebase.firestore.FieldValue.increment(delta) }, { merge: true });
     }
 
     async function submitNote() {
