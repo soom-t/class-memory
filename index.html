@@ -1453,21 +1453,32 @@
     }
 
     // "1 강건우", "1. 김규린", "2번 김별", "김나리, 박도현" 처럼 번호가 붙어 있어도 이름만 남긴다
-    const ROSTER_HEADERS = ['번호', '이름', '성명', '번호이름', '번호이름번', 'no', 'no.', 'name', '번호 이름', '순번'];
+    const ROSTER_HEADERS = ['번호', '이름', '성명', '번호이름', 'no', 'no.', 'name', '번호 이름', '순번'];
+
+    function cleanNameToken(tok) {
+      return String(tok || '')
+        .replace(/^[-–—*•\s]+/, '')
+        .replace(/^\d+\s*(?:번|호)?\s*[.)\-:：]?\s*/, '')
+        .replace(/^[-–—*•\s]+/, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
 
     function parseStudents(raw) {
       const out = [];
       String(raw || '')
         .split(/[\n\r,;·•|\t]+/)
-        .forEach(part => {
-          let s = part.trim();
-          if (!s) return;
-          s = s.replace(/^[-–—*]\s*/, '');
-          s = s.replace(/^\d+\s*(?:번|호)?\s*[.)\-:：]?\s*/, '');
-          s = s.replace(/^[-–—*]\s*/, '').replace(/\s+/g, ' ').trim();
-          if (!s) return;
-          if (ROSTER_HEADERS.includes(s.toLowerCase())) return;   // "번호 이름" 같은 표 머리글은 건너뛴다
-          out.push(s);
+        .forEach(chunk => {
+          const first = cleanNameToken(chunk);
+          if (!first) return;
+          // 줄바꿈이 날아가 "1 강건우 2 김규린"처럼 한 줄로 붙어 와도 번호 앞에서 끊는다
+          const pieces = first.split(/\s+(?=\d{1,2}\s*(?:번|호)?\s*[.)]?\s*[^\d\s])/);
+          pieces.forEach(piece => {
+            const name = cleanNameToken(piece);
+            if (!name) return;
+            if (ROSTER_HEADERS.includes(name.toLowerCase())) return;   // "번호 이름" 같은 표 머리글은 건너뛴다
+            out.push(name);
+          });
         });
       return out;
     }
