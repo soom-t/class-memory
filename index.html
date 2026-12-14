@@ -674,6 +674,80 @@
 
     .missing-panel { text-align: center; margin-top: 16px; }
     .missing-panel h3 { margin: 0 0 6px; font-size: 17px; }
+
+    /* 배포용(?new / ?create) 학급 만들기 랜딩 */
+    .create-landing { margin-top: 16px; }
+
+    .landing-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 26px 20px 22px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .landing-emoji { font-size: 42px; line-height: 1; margin-bottom: 12px; }
+
+    .landing-card h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+    }
+
+    .landing-desc {
+      margin: 0 auto;
+      max-width: 430px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .landing-steps {
+      list-style: none;
+      margin: 20px auto 22px;
+      padding: 0;
+      max-width: 430px;
+      display: grid;
+      gap: 9px;
+      text-align: left;
+    }
+
+    .landing-steps li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .landing-steps .step-num {
+      flex: 0 0 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .landing-cta { width: 100%; font-size: 16px; padding: 15px; }
+
+    .landing-foot {
+      margin: 14px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
   </style>
 </head>
 <body>
@@ -698,11 +772,27 @@
 
     <!-- Home Roster View -->
     <div id="homeView">
+      <!-- 배포용(?new / ?create) 랜딩: 우리 반 명단 대신 학급 만들기 안내만 보여 준다 -->
+      <div id="createLanding" class="create-landing hidden">
+        <div class="landing-card">
+          <div class="landing-emoji">🍀</div>
+          <h2>우리 반 1년 롤링페이퍼 만들기</h2>
+          <p class="landing-desc">학급 이름과 학생 명단만 넣으면 우리 반 전용 롤링페이퍼 주소가 1분 만에 만들어져요.</p>
+          <ul class="landing-steps">
+            <li><span class="step-num">1</span><span>학급 이름과 선생님 성함을 적어 주세요.</span></li>
+            <li><span class="step-num">2</span><span>학생 명단을 붙여넣으면 인원수를 자동으로 세어 드려요.</span></li>
+            <li><span class="step-num">3</span><span>만들어진 링크를 학생들에게 나눠 주세요. NFC 태그에도 담을 수 있어요.</span></li>
+          </ul>
+          <button id="landingStartBtn" class="primary-btn accent landing-cta" type="button">➕ 우리 반 만들기 시작</button>
+          <p class="landing-foot">만든 반의 편지·사진은 다른 반과 섞이지 않고 따로 저장돼요.</p>
+        </div>
+      </div>
+
       <div id="meBar" class="me-bar">
         <div id="meText" class="me-text">👋 아직 내 이름을 고르지 않았어요</div>
         <button id="meBtn" class="me-btn accent" type="button">내 이름 고르기</button>
       </div>
-      <div class="toolbar">
+      <div id="rosterToolbar" class="toolbar">
         <input id="searchInput" class="search-input" type="search" placeholder="번호나 이름으로 친구 찾기..." />
       </div>
       <div id="rosterGrid" class="roster-grid"></div>
@@ -938,6 +1028,25 @@
     let currentClass = DEFAULT_CLASS;
     let PEOPLE = [];
 
+    /* 배포용 모드(?new / ?create / ?template): 다른 선생님이 학급을 만들러 들어온 화면.
+       이 모드에서는 기본 반 명단(박수민 선생님 반 25명)을 절대 만들지도, 그리지도 않는다. */
+    let isCreateMode = false;
+
+    function detectCreateMode() {
+      let params;
+      try { params = new URLSearchParams(location.search); } catch (e) { return false; }
+      const truthy = (v) => {
+        const s = String(v == null ? '' : v).trim().toLowerCase();
+        return s === '' || s === '1' || s === 'true' || s === 'yes' || s === 'y' || s === 'new' || s === 'create' || s === 'template';
+      };
+      const keys = ['new', 'create', 'template'];
+      for (let i = 0; i < keys.length; i++) {
+        if (params.has(keys[i]) && truthy(params.get(keys[i]))) return true;
+      }
+      const cls = (params.get('class') || '').trim().toLowerCase();
+      return cls === 'new' || cls === 'create' || cls === 'template';
+    }
+
     function buildPeople(cls) {
       const list = (cls.students || []).map((name, i) => ({
         id: String(i + 1),
@@ -1126,12 +1235,14 @@
     }
 
     function openIdentityModal() {
+      if (isCreateMode) return;   // 배포용 화면에서는 이름 선택 모달을 띄우지 않는다
       renderIdentityGrid();
       openModal(identityModal);
     }
 
     // 이 반에서 아직 내 이름을 고른 적이 없을 때만 한 번 띄운다
     function maybeOpenIdentity() {
+      if (isCreateMode) return;
       if (getMyId()) return;
       openIdentityModal();
     }
@@ -1149,6 +1260,7 @@
 
     /* ---------- 명단 그리기 ---------- */
     function renderRoster() {
+      if (isCreateMode) { rosterGrid.innerHTML = ''; return; }   // 배포용 화면에는 기본 반 명단을 그리지 않는다
       const q = (searchInput.value || '').trim().toLowerCase();
       const mine = getMyId();
       rosterGrid.innerHTML = '';
@@ -1187,6 +1299,7 @@
     /* ---------- 실시간 통계 ---------- */
     function listenStats() {
       if (!firebaseReady) return;
+      if (isCreateMode) return;   // 배포용 화면에서는 기본 반 집계를 읽지 않는다
       // stats/{s_학급id_사람id} 문서에 편지 개수만 따로 담아 둔다 (사진 없이 가볍게 읽기 위해)
       const prefix = 's_' + currentClass.classId + '_';
       db.collection('stats').onSnapshot(
@@ -1214,6 +1327,7 @@
 
     /* ---------- 화면 이동 ---------- */
     function openPerson(personId) {
+      if (isCreateMode) return;
       currentPerson = PEOPLE.find(p => p.id === personId) || PEOPLE[0];
       detailUnlocked = false;
       currentPhotoData = '';
@@ -1871,6 +1985,7 @@
     }
 
     document.getElementById('createClassBtn').addEventListener('click', openCreateModal);
+    document.getElementById('landingStartBtn').addEventListener('click', openCreateModal);
     document.getElementById('createCloseBtn').addEventListener('click', () => closeModal(createModal));
     document.getElementById('createCancelBtn').addEventListener('click', () => closeModal(createModal));
     document.getElementById('createSubmitBtn').addEventListener('click', createClass);
@@ -1888,6 +2003,62 @@
       else if (!createModal.classList.contains('hidden')) closeModal(createModal);
       else if (!doneModal.classList.contains('hidden')) closeModal(doneModal);
     });
+
+    /* ---------- 배포용(?new) 학급 만들기 화면 ---------- */
+    function setupCreateMode() {
+      isCreateMode = true;
+      /* 기본 반 명단을 만들지 않기 위해 비어 있는 임시 학급을 쓴다 (PEOPLE을 비워 둔다) */
+      currentClass = {
+        classId: '__create__',
+        isDefault: false,
+        isCreateMode: true,
+        title: '우리 반 1년',
+        teacherName: '선생님',
+        masterPin: '0000',
+        studentPin: '1234',
+        students: []
+      };
+      PEOPLE = [];
+
+      document.title = '우리 반 1년 롤링페이퍼 🍀';
+      const badge = document.querySelector('.board-badge');
+      if (badge) badge.textContent = '학급 롤링페이퍼 만들기';
+      const h1 = document.querySelector('.board h1');
+      if (h1) h1.textContent = '우리 반 1년 롤링페이퍼 🍀';
+      const sub = document.querySelector('.board p');
+      if (sub) sub.textContent = '우리 반 전용 롤링페이퍼를 1분 만에 만들고 공유해 보세요!';
+
+      document.getElementById('createClassBtn').textContent = '➕ 우리 반 만들기';
+      document.getElementById('adminToggleBtn').classList.add('hidden');   // 다른 반 선생님 관리자 버튼은 숨김
+      statusBanner.classList.add('hidden');
+      statusBanner.innerHTML = '';
+
+      // 기본 반 흔적(내 이름 바·검색·출석부)은 모두 감춘다
+      document.getElementById('meBar').classList.add('hidden');
+      document.getElementById('rosterToolbar').classList.add('hidden');
+      rosterGrid.classList.add('hidden');
+      rosterGrid.innerHTML = '';
+      detailView.classList.add('hidden');
+      adminView.classList.add('hidden');
+      homeView.classList.remove('hidden');
+
+      const landing = document.getElementById('createLanding');
+      if (landing) landing.classList.remove('hidden');
+
+      /* 예시 문구에 기본 반 학생 이름이 남지 않게 배포용에서는 가상의 이름으로 바꿔 둔다 */
+      const studentsInput = document.getElementById('clsStudents');
+      if (studentsInput) {
+        studentsInput.setAttribute('placeholder', '예: 김하늘\n이도윤\n박서연');
+      }
+      const studentHint = document.querySelector('label[for="clsStudents"]');
+      const hintEl = studentHint && studentHint.parentElement ? studentHint.parentElement.querySelector('.field-hint') : null;
+      if (hintEl) {
+        hintEl.textContent = '한 줄에 한 명씩 또는 쉼표로 편하게 붙여넣으세요. (예: 1 김하늘, 2 이도윤 또는 김하늘, 이도윤...)';
+      }
+
+      // 접속하자마자 '우리 반 만들기' 입력 화면이 뜨게 한다 (닫으면 랜딩이 남는다)
+      setTimeout(() => { openCreateModal(); }, 120);
+    }
 
     /* ---------- 시작 ---------- */
     function initialPersonFromUrl() {
@@ -1940,6 +2111,11 @@
     }
 
     async function init() {
+      if (detectCreateMode()) {
+        setupCreateMode();
+        return;
+      }
+
       const params = new URLSearchParams(location.search);
       const requested = (params.get('class') || '').trim();
       const wantsClass = !!requested && requested !== 'default';
