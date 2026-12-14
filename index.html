@@ -423,6 +423,19 @@
 
     .error-msg { color: var(--danger); font-size: 12.5px; margin-top: 8px; min-height: 18px; }
 
+    /* 학생 개인 비밀번호 모달 */
+    .pin-input {
+      text-align: center;
+      letter-spacing: 10px;
+      font-size: 22px;
+      font-weight: 700;
+      padding: 14px 8px 14px 18px;
+    }
+
+    .pin-hint { display: block; margin-top: 6px; font-size: 11.5px; color: var(--muted); }
+
+    .pin-card .error-msg { margin-top: 4px; }
+
     /* Feed */
     .feed-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
     .feed-header h3 { margin: 0; font-size: 16px; }
@@ -481,6 +494,34 @@
     }
 
     .empty-text { color: var(--muted); text-align: center; font-size: 13.5px; padding: 8px 0 4px; }
+
+    /* 선생님: 학생 비밀번호 관리 */
+    .admin-pin-box {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .admin-pin-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .admin-pin-head h3 { margin: 0; font-size: 15px; }
+    .admin-pin-body { margin-top: 10px; }
+
+    .admin-pin-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 0;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .admin-pin-row:first-of-type { border-top: none; }
+    .admin-pin-name { flex: 1; min-width: 0; font-weight: 600; word-break: break-word; }
+    .admin-pin-state { font-size: 11.5px; color: var(--muted); flex-shrink: 0; }
+    .admin-pin-state.on { color: var(--chalk); font-weight: 700; }
+    @media (prefers-color-scheme: dark) { .admin-pin-state.on { color: #8FD3B6; } }
 
     .toast {
       position: fixed;
@@ -767,7 +808,7 @@
     </div>
 
     <div id="statusBanner" class="notice-banner">
-      💡 친구들 암호는 선생님이 정해 주세요. 지금은 시험용으로 <b>1234</b>, 선생님 암호는 <b>0000</b>이에요.
+      🔒 친구들이 처음 자기 이름을 고를 때 나만의 4자리 비밀번호를 정해요.
     </div>
 
     <!-- Home Roster View -->
@@ -877,7 +918,7 @@
         <div class="lock-box">
           <div class="lock-icon">👩‍🏫</div>
           <h3>선생님 관리자 모드</h3>
-          <p>선생님 암호를 입력하면 우리 반에 올라온 모든 편지와 사진을 확인하고 삭제할 수 있어요.</p>
+          <p>선생님 암호를 입력하면 우리 반에 올라온 모든 편지와 사진을 확인하고 삭제할 수 있어요. 비밀번호를 잊은 친구의 비밀번호도 초기화해 줄 수 있어요.</p>
           <div class="pin-row">
             <input id="adminPinInput" class="input" type="password" inputmode="numeric" maxlength="8" placeholder="••••" />
             <button id="adminUnlockBtn" type="button">열기</button>
@@ -886,6 +927,16 @@
         </div>
       </div>
       <div id="adminFeedPanel" class="panel hidden">
+        <div class="admin-pin-box">
+          <div class="admin-pin-head">
+            <h3>🔑 학생 비밀번호 관리</h3>
+            <button id="adminPinToggleBtn" class="back-btn" type="button" style="padding:6px 10px;font-size:12px;">열기</button>
+          </div>
+          <div id="adminPinBody" class="admin-pin-body hidden">
+            <p class="field-hint">비밀번호를 잊은 친구는 여기서 초기화해 주세요. 초기화한 친구는 다음에 자기 이름을 고를 때 새 비밀번호를 정해요.</p>
+            <div id="adminPinList"></div>
+          </div>
+        </div>
         <div class="feed-header">
           <h3>우리 반 올라온 기록 (<span id="adminTotalCount">0</span>)</h3>
           <div style="display:flex;gap:6px;">
@@ -909,10 +960,29 @@
         <h2>👋 나는 누구인가요?</h2>
         <button id="identityCloseBtn" class="modal-close" type="button" aria-label="닫기">✕</button>
       </div>
-      <p class="modal-desc">내 이름을 선택하면 편지를 쓸 때 보내는 사람에 자동으로 들어가요.</p>
+      <p class="modal-desc">내 이름을 선택하면 편지를 쓸 때 보내는 사람에 자동으로 들어가요.<br />처음 고르는 친구는 나만의 4자리 비밀번호를 정하고, 그다음부터는 그 비밀번호로 확인해요.</p>
       <div id="identityGrid" class="identity-grid"></div>
       <div class="modal-actions">
         <button id="identitySkipBtn" class="back-btn" type="button" style="flex:1;">나중에 고르기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 학생 개인 비밀번호 설정 / 확인 모달 -->
+  <div id="pinModal" class="modal-backdrop hidden">
+    <div class="modal-card pin-card">
+      <div class="modal-head">
+        <h2 id="pinModalTitle">🔒 비밀번호</h2>
+        <button id="pinCloseBtn" class="modal-close" type="button" aria-label="닫기">✕</button>
+      </div>
+      <p id="pinModalDesc" class="modal-desc"></p>
+      <div class="field">
+        <input id="pinInput" class="input pin-input" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" placeholder="••••" />
+      </div>
+      <div id="pinModalErr" class="error-msg"></div>
+      <div class="modal-actions">
+        <button id="pinCancelBtn" class="back-btn" type="button">취소</button>
+        <button id="pinOkBtn" class="primary-btn accent" type="button">확인</button>
       </div>
     </div>
   </div>
@@ -1021,6 +1091,7 @@
       teacherName: '박수민 선생님',
       masterPin: '0000',
       studentPin: '1234',
+      pins: {},
       students: DEFAULT_STUDENT_NAMES
     };
 
@@ -1048,19 +1119,24 @@
     }
 
     function buildPeople(cls) {
-      const list = (cls.students || []).map((name, i) => ({
-        id: String(i + 1),
-        numLabel: `${i + 1}번`,
-        name,
-        isTeacher: false,
-        pin: cls.studentPin
-      }));
+      const pins = (cls.pins && typeof cls.pins === 'object') ? cls.pins : {};
+      const list = (cls.students || []).map((name, i) => {
+        const id = String(i + 1);
+        return {
+          id,
+          numLabel: `${i + 1}번`,
+          name,
+          isTeacher: false,
+          // 학생이 직접 정한 비밀번호. 비어 있으면 아직 설정하지 않은 상태다.
+          pin: pins[id] ? String(pins[id]) : ''
+        };
+      });
       list.push({
         id: 'teacher',
         numLabel: '선생님',
         name: cls.teacherName,
         isTeacher: true,
-        pin: cls.masterPin
+        pin: String(cls.masterPin || '')
       });
       return list;
     }
@@ -1077,9 +1153,9 @@
         : `NFC 추억집 · ${cls.title}`;
 
       if (cls.isDefault) {
-        setBanner('💡 친구들 암호는 선생님이 정해 주세요. 지금은 시험용으로 <b>1234</b>, 선생님 암호는 <b>0000</b>이에요.');
+        setBanner('🔒 이제 친구들이 처음 자기 이름을 고를 때 4자리 비밀번호를 직접 정해요. 비밀번호를 잊으면 선생님께 초기화를 부탁해 주세요.');
       } else {
-        setBanner(`💡 친구들 공통 암호는 <b>${escapeHtml(cls.studentPin)}</b>이에요. 선생님은 오른쪽 위 <b>👩‍🏫 선생님</b> 버튼에서 관리 암호를 입력해 주세요.`);
+        setBanner('🔒 친구들이 처음 자기 이름을 고를 때 4자리 비밀번호를 직접 정해요. 선생님은 오른쪽 위 <b>👩‍🏫 선생님</b> 버튼에서 관리 암호를 입력해 주세요.');
       }
 
       // 학급이 바뀌면 보내는 사람 목록·내 이름 표시도 그 반 명단으로 다시 그린다
@@ -1098,6 +1174,7 @@
         teacherName: String(data.teacherName || '선생님').trim() || '선생님',
         masterPin: String(data.masterPin || '0000').trim() || '0000',
         studentPin: String(data.studentPin || '1234').trim() || '1234',
+        pins: (data.pins && typeof data.pins === 'object') ? Object.assign({}, data.pins) : {},
         students
       };
     }
@@ -1247,7 +1324,160 @@
       openIdentityModal();
     }
 
-    function chooseIdentity(personId) {
+    /* ---------- 학생 개인 비밀번호 ---------- */
+    // 이 기기에서 정하거나 확인한 비밀번호를 기억해 둔다 (연결이 끊겼을 때를 대비)
+    function pinLocalKey(personId) {
+      return 'cm_pin_' + currentClass.classId + '_' + personId;
+    }
+
+    function localPin(personId) {
+      try { return localStorage.getItem(pinLocalKey(personId)) || ''; } catch (e) { return ''; }
+    }
+
+    function setLocalPin(personId, pin) {
+      try { localStorage.setItem(pinLocalKey(personId), pin); } catch (e) {}
+    }
+
+    function clearLocalPin(personId) {
+      try { localStorage.removeItem(pinLocalKey(personId)); } catch (e) {}
+    }
+
+    // 저장소에서 우리 반 비밀번호를 한 번이라도 읽어 왔는지 (읽어 왔으면 서버가 기준)
+    let pinsSynced = false;
+
+    // 이 사람이 정해 둔 비밀번호. 비어 있으면 아직 설정하지 않은 상태다.
+    function pinOf(personId) {
+      if (!personId) return '';
+      const fromClass = currentClass && currentClass.pins ? currentClass.pins[personId] : '';
+      if (fromClass) return String(fromClass);
+      const p = personById(personId);
+      if (p && p.pin) return String(p.pin);
+      // 저장소를 확인한 뒤에는 이 기기의 옛 값을 쓰지 않는다 (선생님이 초기화한 경우 대비)
+      return pinsSynced ? '' : localPin(personId);
+    }
+
+    let pinsFetchedAt = 0;
+
+    // 다른 기기에서 우리 반 비밀번호를 새로 정했을 수 있으니 Firestore 값을 다시 읽어 온다
+    async function refreshPins() {
+      if (!firebaseReady) return;
+      try {
+        const snap = await db.collection('stats').doc('class_' + currentClass.classId).get();
+        const data = (snap.exists && snap.data()) || {};
+        const remote = (data.pins && typeof data.pins === 'object') ? data.pins : {};
+        currentClass.pins = Object.assign({}, currentClass.pins || {}, remote);
+        syncPeoplePins();
+        pinsSynced = true;
+        pinsFetchedAt = Date.now();
+      } catch (err) {
+        console.warn('pins load failed', err);
+      }
+    }
+
+    function syncPeoplePins() {
+      const map = (currentClass && currentClass.pins) || {};
+      PEOPLE.forEach(p => {
+        if (p.isTeacher) return;
+        p.pin = map[p.id] ? String(map[p.id]) : '';
+      });
+    }
+
+    // 비밀번호 저장: 이 기기(localStorage) + Firestore stats/class_{classId}.pins
+    async function savePin(personId, pin) {
+      setLocalPin(personId, pin);
+      const p = personById(personId);
+      if (p) p.pin = pin;
+      currentClass.pins = Object.assign({}, currentClass.pins || {}, { [personId]: pin });
+      if (!firebaseReady) return false;
+      try {
+        const ref = db.collection('stats').doc('class_' + currentClass.classId);
+        const snap = await ref.get();
+        const old = (snap.exists && snap.data() && snap.data().pins) ? snap.data().pins : {};
+        // merge:true는 pins 객체를 통째로 바꾸므로, 기존 친구들 비밀번호와 합친 전체를 다시 쓴다
+        const merged = Object.assign({}, old, currentClass.pins);
+        await ref.set({ pins: merged }, { merge: true });
+        currentClass.pins = merged;
+        pinsSynced = true;
+        pinsFetchedAt = Date.now();
+        return true;
+      } catch (err) {
+        console.warn('pin save failed', err);
+        return false;
+      }
+    }
+
+    /* ---------- 비밀번호 설정·확인 모달 ---------- */
+    const pinModal = document.getElementById('pinModal');
+    const pinInput = document.getElementById('pinInput');
+    const pinErrEl = document.getElementById('pinModalErr');
+    let pinOnSubmit = null;
+
+    function openPinModal(opts) {
+      document.getElementById('pinModalTitle').textContent = opts.title || '🔒 비밀번호';
+      document.getElementById('pinModalDesc').innerHTML = opts.desc || '';
+      pinInput.value = '';
+      pinErrEl.textContent = '';
+      const ok = document.getElementById('pinOkBtn');
+      ok.textContent = opts.okLabel || '확인';
+      ok.disabled = false;
+      pinOnSubmit = opts.onSubmit || null;
+      openModal(pinModal);
+      setTimeout(() => { try { pinInput.focus(); } catch (e) {} }, 90);
+    }
+
+    function closePinModal() {
+      pinOnSubmit = null;
+      closeModal(pinModal);
+    }
+
+    function plainPin(raw) {
+      return String(raw == null ? '' : raw).replace(/[^0-9]/g, '').slice(0, 4);
+    }
+
+    async function submitPinModal() {
+      const val = plainPin(pinInput.value);
+      pinInput.value = val;
+      if (val.length !== 4) {
+        pinErrEl.textContent = '숫자 4자리로 입력해 주세요.';
+        try { pinInput.focus(); } catch (e) {}
+        return;
+      }
+      if (!pinOnSubmit) return;
+      const ok = document.getElementById('pinOkBtn');
+      ok.disabled = true;
+      try {
+        const err = await pinOnSubmit(val);
+        if (err) {
+          pinErrEl.textContent = err;
+          pinInput.value = '';
+          try { pinInput.focus(); } catch (e) {}
+          return;
+        }
+        closePinModal();
+      } catch (e) {
+        console.error('pin submit failed', e);
+        pinErrEl.textContent = '잠시 뒤 다시 시도해 주세요.';
+      } finally {
+        ok.disabled = false;
+      }
+    }
+
+    /* ---------- 이름 확정 · 비밀번호 확인 ---------- */
+    function updateLockHint() {
+      if (!currentPerson) return;
+      const p = currentPerson;
+      document.getElementById('lockTitle').textContent = `${p.name} 전용 비밀 공간`;
+      const hint = document.getElementById('lockHint');
+      if (p.isTeacher) {
+        hint.innerHTML = '선생님 관리 암호를 입력하면 선생님께 온 편지가 열려요.';
+      } else if (pinOf(p.id)) {
+        hint.innerHTML = `${escapeHtml(p.name)} 친구가 정한 4자리 비밀번호를 입력하면 도착한 편지와 사진이 열려요.`;
+      } else {
+        hint.innerHTML = `아직 ${escapeHtml(p.name)} 친구의 비밀번호가 없어요. 기본 암호나 선생님 암호로 열 수 있어요.<span class="pin-hint">이름을 고를 때 나만의 비밀번호를 정할 수 있어요.</span>`;
+      }
+    }
+
+    function applyIdentity(personId, toastMsg) {
       const p = personById(personId);
       if (!p) return;
       setMyId(p.id);
@@ -1255,7 +1485,70 @@
       renderMeBar();
       renderRoster();
       syncSenderSelect();
-      showToast(p.isTeacher ? `${p.name}으로 선택했어요!` : `${personLabel(p)} 친구로 선택했어요!`);
+      updateLockHint();
+      showToast(toastMsg || (p.isTeacher ? `${p.name}으로 선택했어요!` : `${personLabel(p)} 친구로 선택했어요!`));
+    }
+
+    // 이름을 고르거나 바꿀 때: 처음이면 비밀번호를 정하게 하고, 이미 있으면 그 비밀번호로 확인한다
+    async function chooseIdentity(personId) {
+      if (isCreateMode) return;
+      const p = personById(personId);
+      if (!p) return;
+
+      if (p.isTeacher) {
+        openPinModal({
+          title: `👩‍🏫 ${p.name} 확인`,
+          desc: '선생님 관리 암호를 입력하면 선생님으로 바뀌어요.',
+          onSubmit: (val) => {
+            if (val !== String(currentClass.masterPin)) return '선생님 관리 암호가 맞지 않아요.';
+            applyIdentity(p.id);
+            return null;
+          }
+        });
+        return;
+      }
+
+      // 다른 기기에서 이미 정했는지 먼저 확인해 본다
+      if (!pinOf(p.id)) await refreshPins();
+      const stored = pinOf(p.id);
+
+      // 첫 설정
+      if (!stored) {
+        openPinModal({
+          title: `👋 ${p.name} 친구 반가워요!`,
+          desc: '나만의 비밀번호(숫자 4자리)를 정해 주세요.<span class="pin-hint">이 비밀번호는 내 편지를 열 때와 이름을 바꿀 때 써요. 잊으면 선생님께 초기화를 부탁해요.</span>',
+          okLabel: '이 비밀번호로 시작',
+          onSubmit: async (val) => {
+            const saved = await savePin(p.id, val);
+            applyIdentity(p.id, saved
+              ? `${personLabel(p)} 친구로 선택되고, 비밀번호가 설정됐어요! 🔒`
+              : `${personLabel(p)} 친구로 선택했어요. 비밀번호는 이 기기에만 저장됐어요.`);
+            return null;
+          }
+        });
+        return;
+      }
+
+      // 이미 정한 비밀번호 확인
+      openPinModal({
+        title: `🔒 ${personLabel(p)} 비밀번호`,
+        desc: `${escapeHtml(p.name)} 친구의 비밀번호 4자리를 입력해 주세요.<span class="pin-hint">잊었다면 선생님께 초기화를 부탁해요.</span>`,
+        onSubmit: async (val) => {
+          if (val !== stored) {
+            // 선생님이 초기화했을 수도 있으니 새로 확인해 본다
+            await refreshPins();
+            if (!pinOf(p.id)) {
+              closePinModal();
+              setTimeout(() => chooseIdentity(p.id), 30);
+              return null;
+            }
+            return '비밀번호가 일치하지 않아요. 다시 확인해 주세요.';
+          }
+          setLocalPin(p.id, val);
+          applyIdentity(p.id);
+          return null;
+        }
+      });
     }
 
     /* ---------- 명단 그리기 ---------- */
@@ -1342,10 +1635,7 @@
       document.getElementById('detailSub').textContent = currentPerson.isTeacher
         ? '선생님께 전하고 싶은 말과 추억 사진을 남겨 주세요!'
         : `${currentPerson.numLabel} 친구에게 편지와 같이 찍은 사진을 남겨 주세요.`;
-      document.getElementById('lockTitle').textContent = `${currentPerson.name} 전용 비밀 공간`;
-      document.getElementById('lockHint').innerHTML = currentPerson.isTeacher
-        ? '선생님 암호를 입력하면 선생님께 온 편지가 열려요.'
-        : '내 암호를 입력하면 나에게 온 편지와 사진이 열려요.';
+      updateLockHint();
       updateCountBadge();
 
       homeView.classList.add('hidden');
@@ -1673,6 +1963,7 @@
       }
       lockPanel.classList.add('hidden');
       feedPanel.classList.remove('hidden');
+      renderAdminPinList();
       loadAdminFeed();
     }
 
@@ -1707,6 +1998,62 @@
       }
     }
 
+    /* ---------- 선생님: 학생 비밀번호 초기화 ---------- */
+    function renderAdminPinList() {
+      const list = document.getElementById('adminPinList');
+      if (!list) return;
+      const pins = currentClass.pins || {};
+      list.innerHTML = '';
+      PEOPLE.filter(p => !p.isTeacher).forEach(p => {
+        const has = !!pins[p.id];
+        const row = document.createElement('div');
+        row.className = 'admin-pin-row';
+
+        const nm = document.createElement('span');
+        nm.className = 'admin-pin-name';
+        nm.textContent = personLabel(p);
+
+        const st = document.createElement('span');
+        st.className = 'admin-pin-state' + (has ? ' on' : '');
+        st.textContent = has ? '🔒 설정됨' : '아직 없음';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'del-btn';
+        btn.textContent = '초기화';
+        btn.disabled = !has;
+        if (!has) btn.style.opacity = '0.5';
+        btn.addEventListener('click', () => resetPin(p, btn));
+
+        row.append(nm, st, btn);
+        list.appendChild(row);
+      });
+    }
+
+    async function resetPin(p, btn) {
+      btn.disabled = true;
+      btn.textContent = '초기화 중...';
+      try {
+        const ref = db.collection('stats').doc('class_' + currentClass.classId);
+        const snap = await ref.get();
+        const pins = (snap.exists && snap.data() && snap.data().pins) ? Object.assign({}, snap.data().pins) : {};
+        delete pins[p.id];
+        await ref.set({ pins }, { merge: true });
+        currentClass.pins = pins;
+        syncPeoplePins();
+        clearLocalPin(p.id);
+        pinsFetchedAt = Date.now();
+        if (currentPerson && currentPerson.id === p.id) updateLockHint();
+        renderAdminPinList();
+        showToast(`${personLabel(p)} 비밀번호를 초기화했어요. 친구는 다음에 이름을 고를 때 새로 정할 수 있어요.`);
+      } catch (err) {
+        console.error('pin reset failed', err);
+        btn.disabled = false;
+        btn.textContent = '초기화';
+        showToast('초기화하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      }
+    }
+
     /* ---------- 이벤트 ---------- */
     searchInput.addEventListener('input', renderRoster);
 
@@ -1715,13 +2062,23 @@
     document.getElementById('identitySkipBtn').addEventListener('click', () => closeModal(identityModal));
     identityModal.addEventListener('click', (e) => { if (e.target === identityModal) closeModal(identityModal); });
 
-    // 보내는 사람 칸에서 다른 이름을 고르면 내 이름도 같이 바뀐다
+    document.getElementById('pinOkBtn').addEventListener('click', submitPinModal);
+    document.getElementById('pinCancelBtn').addEventListener('click', closePinModal);
+    document.getElementById('pinCloseBtn').addEventListener('click', closePinModal);
+    pinInput.addEventListener('input', () => { pinInput.value = plainPin(pinInput.value); });
+    pinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); submitPinModal(); }
+    });
+    pinModal.addEventListener('click', (e) => { if (e.target === pinModal) closePinModal(); });
+
+    // 보내는 사람 칸에서 다른 이름을 고르면, 비밀번호 확인을 거쳐야 내 이름도 바뀐다
     fromSelect.addEventListener('change', () => {
       const picked = PEOPLE.find(p => personLabel(p) === fromSelect.value) || null;
-      if (!picked) return;   // "골라 주세요"로 되돌린 것만으로 저장된 이름을 지우지는 않는다
-      setMyId(picked.id);
-      renderMeBar();
-      renderRoster();
+      if (!picked) return;                 // "골라 주세요"로 되돌린 것만으로 저장된 이름을 지우지는 않는다
+      if (picked.id === getMyId()) return; // 이미 내 이름이면 그대로 둔다
+      const prev = myLabel();
+      fromSelect.value = prev || '';       // 확인을 통과해야 바뀌므로 일단 되돌려 둔다
+      chooseIdentity(picked.id);
     });
 
     document.getElementById('detailBackBtn').addEventListener('click', goHome);
@@ -1773,15 +2130,32 @@
     document.getElementById('submitBtn').addEventListener('click', submitNote);
 
     document.getElementById('readUnlockBtn').addEventListener('click', () => {
-      const pin = (document.getElementById('readPinInput').value || '').trim();
       if (!currentPerson) return;
-      if (pin === currentPerson.pin || pin === currentClass.masterPin) {
-        detailUnlocked = true;
-        document.getElementById('readPinErr').textContent = '';
-        document.getElementById('readPinInput').value = '';
-        renderReadPanel();
-      } else {
-        document.getElementById('readPinErr').textContent = '암호가 맞지 않아요. 다시 확인해 주세요.';
+      const pin = plainPin(document.getElementById('readPinInput').value);
+      const pid = currentPerson.id;
+      const personal = pinOf(pid);   // 이 친구가 직접 정한 비밀번호 (없으면 '')
+      const master = String(currentClass.masterPin);
+      const errEl = document.getElementById('readPinErr');
+
+      let via = '';
+      if (pin && pin === master) via = 'master';
+      else if (personal && pin === personal) via = 'personal';
+      else if (!personal && pin && pin === String(currentClass.studentPin)) via = 'default';
+
+      if (!via) {
+        errEl.textContent = personal
+          ? '비밀번호가 일치하지 않아요. 다시 확인해 주세요.'
+          : '비밀번호가 맞지 않아요. 기본 암호나 선생님 암호로 열 수 있어요.';
+        return;
+      }
+
+      if (via === 'personal') setLocalPin(pid, pin);
+      detailUnlocked = true;
+      errEl.textContent = '';
+      document.getElementById('readPinInput').value = '';
+      renderReadPanel();
+      if (via === 'default') {
+        showToast('기본 암호로 열었어요. 이름을 고르면 나만의 비밀번호를 정할 수 있어요.');
       }
     });
 
@@ -1819,6 +2193,15 @@
     });
 
     document.getElementById('adminRefreshBtn').addEventListener('click', loadAdminFeed);
+
+    document.getElementById('adminPinToggleBtn').addEventListener('click', () => {
+      const body = document.getElementById('adminPinBody');
+      const btn = document.getElementById('adminPinToggleBtn');
+      const open = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !open);
+      btn.textContent = open ? '접기' : '열기';
+      if (open) renderAdminPinList();
+    });
 
     /* ---------- 새 학급 만들기 ---------- */
     const createModal = document.getElementById('createModal');
@@ -1886,7 +2269,7 @@
 
     function closeModal(el) {
       el.classList.add('hidden');
-      if (createModal.classList.contains('hidden') && doneModal.classList.contains('hidden') && identityModal.classList.contains('hidden')) {
+      if (createModal.classList.contains('hidden') && doneModal.classList.contains('hidden') && identityModal.classList.contains('hidden') && pinModal.classList.contains('hidden')) {
         document.body.style.overflow = '';
       }
     }
@@ -1999,7 +2382,8 @@
     doneModal.addEventListener('click', (e) => { if (e.target === doneModal) closeModal(doneModal); });
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      if (!identityModal.classList.contains('hidden')) closeModal(identityModal);
+      if (!pinModal.classList.contains('hidden')) closePinModal();
+      else if (!identityModal.classList.contains('hidden')) closeModal(identityModal);
       else if (!createModal.classList.contains('hidden')) closeModal(createModal);
       else if (!doneModal.classList.contains('hidden')) closeModal(doneModal);
     });
@@ -2153,8 +2537,10 @@
           return;
         }
         applyClass(cls);
+        pinsSynced = true;      // 학급 문서를 함께 읽어 왔으니 pins도 최신이다
       } else {
         applyClass(DEFAULT_CLASS);
+        await refreshPins();    // 기본 반 비밀번호도 stats/class_default 에서 읽어 온다
       }
 
       renderRoster();
