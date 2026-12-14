@@ -1604,7 +1604,8 @@
     // 보내는 사람 칸에서 다른 이름을 고르면 내 이름도 같이 바뀐다
     fromSelect.addEventListener('change', () => {
       const picked = PEOPLE.find(p => personLabel(p) === fromSelect.value) || null;
-      setMyId(picked ? picked.id : '');
+      if (!picked) return;   // "골라 주세요"로 되돌린 것만으로 저장된 이름을 지우지는 않는다
+      setMyId(picked.id);
       renderMeBar();
       renderRoster();
     });
