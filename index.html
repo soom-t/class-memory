@@ -596,10 +596,17 @@
     const STUDENT_PIN = '1234';
     const MASTER_PIN = '0000';
 
-    const PEOPLE = Array.from({ length: 25 }, (_, i) => ({
+    const STUDENT_NAMES = [
+      '강건우', '김규린', '김별', '김태운', '도예성',   // 1~5
+      '박지유', '박현승', '박희망', '백진욱', '설유정',   // 6~10
+      '안재우', '윤슬아', '이정우', '이한별', '장윤민',   // 11~15
+      '전민재', '정아린', '정주원', '정혜원', '주영서',   // 16~20
+      '차연우', '최서인', '최현준', '표수연', '함지연'    // 21~25
+    ];
+    const PEOPLE = STUDENT_NAMES.map((name, i) => ({
       id: String(i + 1),
       numLabel: `${i + 1}번`,
-      name: `${i + 1}번 친구`,
+      name,
       isTeacher: false,
       pin: STUDENT_PIN
     }));
