@@ -438,6 +438,130 @@
       color: var(--muted);
       line-height: 1.6;
     }
+
+    /* Board actions (우리 반 만들기 / 선생님) */
+    .board-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .board-actions .admin-btn { text-align: center; }
+
+    .board-actions .admin-btn.create { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    @media (max-width: 430px) {
+      .board h1 { font-size: 19px; }
+      .board-actions .admin-btn { padding: 7px 9px; font-size: 11.5px; }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 16, 14, 0.58);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+      width: 100%;
+      max-width: 460px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 20px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .modal-head h2 { margin: 0; font-size: 18.5px; font-weight: 700; letter-spacing: -0.02em; }
+
+    .modal-close {
+      background: var(--surface-soft);
+      color: var(--muted);
+      border: none;
+      border-radius: 10px;
+      width: 32px;
+      height: 32px;
+      font-size: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-family: inherit;
+    }
+
+    .modal-desc { margin: 6px 0 16px; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .field-hint { margin: 0 0 6px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    .detect-count {
+      margin: 7px 0 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      word-break: break-all;
+      line-height: 1.45;
+    }
+
+    .detect-count.has { color: var(--chalk); }
+
+    @media (prefers-color-scheme: dark) { .detect-count.has { color: #8FD3B6; } }
+
+    .modal-actions { display: flex; gap: 8px; margin-top: 18px; }
+    .modal-actions .back-btn { flex: 0 0 auto; padding: 13px 18px; }
+    .modal-actions .primary-btn { flex: 1; }
+
+    .modal-error { color: var(--danger); font-size: 12.5px; margin-top: 12px; min-height: 18px; line-height: 1.5; }
+
+    .link-box {
+      background: var(--surface-soft);
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.55;
+      color: var(--ink);
+      word-break: break-all;
+    }
+
+    .done-title {
+      margin: 0 0 14px;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.4;
+    }
+
+    .modal-hint {
+      margin: 14px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .missing-panel { text-align: center; margin-top: 16px; }
+    .missing-panel h3 { margin: 0 0 6px; font-size: 17px; }
   </style>
 </head>
 <body>
@@ -449,7 +573,10 @@
           <h1>우리 반 1년 롤링페이퍼 🍀</h1>
           <p>친구 이름을 눌러 편지와 같이 찍은 사진을 남겨 주세요!</p>
         </div>
-        <button id="adminToggleBtn" class="admin-btn" type="button">👩‍🏫 선생님</button>
+        <div class="board-actions">
+          <button id="createClassBtn" class="admin-btn create" type="button">➕ 우리 반 만들기</button>
+          <button id="adminToggleBtn" class="admin-btn" type="button">👩‍🏫 선생님</button>
+        </div>
       </div>
     </div>
 
@@ -536,13 +663,13 @@
     <div id="adminView" class="hidden" style="margin-top:14px;">
       <div class="back-row">
         <button id="adminBackBtn" class="back-btn" type="button">← 출석부로</button>
-        <span style="font-size:13px;color:var(--muted);">전체 편지·사진 관리</span>
+        <span style="font-size:13px;color:var(--muted);">우리 반 편지·사진 관리</span>
       </div>
       <div id="adminLockPanel" class="panel">
         <div class="lock-box">
           <div class="lock-icon">👩‍🏫</div>
           <h3>선생님 관리자 모드</h3>
-          <p>선생님 암호를 입력하면 올라온 모든 편지와 사진을 확인하고 삭제할 수 있어요.</p>
+          <p>선생님 암호를 입력하면 우리 반에 올라온 모든 편지와 사진을 확인하고 삭제할 수 있어요.</p>
           <div class="pin-row">
             <input id="adminPinInput" class="input" type="password" inputmode="numeric" maxlength="8" placeholder="••••" />
             <button id="adminUnlockBtn" type="button">열기</button>
@@ -552,7 +679,7 @@
       </div>
       <div id="adminFeedPanel" class="panel hidden">
         <div class="feed-header">
-          <h3>전체 올라온 기록 (<span id="adminTotalCount">0</span>)</h3>
+          <h3>우리 반 올라온 기록 (<span id="adminTotalCount">0</span>)</h3>
           <div style="display:flex;gap:6px;">
             <button id="adminRefreshBtn" class="back-btn" type="button" style="padding:6px 10px;font-size:12px;">새로고침</button>
             <button id="adminLockAgainBtn" class="back-btn" type="button" style="padding:6px 10px;font-size:12px;">잠그기</button>
@@ -565,6 +692,69 @@
     <p class="footer-note">
       우리 반만의 추억 공간이에요. 서로를 아끼는 마음으로 남겨 주세요 🌿
     </p>
+  </div>
+
+  <!-- 새 학급 만들기 모달 -->
+  <div id="createModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>➕ 새 학급 롤링페이퍼 만들기</h2>
+        <button id="createCloseBtn" class="modal-close" type="button" aria-label="닫기">✕</button>
+      </div>
+      <p class="modal-desc">학급 이름, 선생님 성함, 학생 명단만 넣으면 바로 우리 반 전용 링크가 만들어져요.</p>
+
+      <div class="field">
+        <label for="clsTitle">학급 이름</label>
+        <input id="clsTitle" class="input" type="text" maxlength="40" placeholder="예: 3학년 2반, 사랑반" />
+      </div>
+
+      <div class="field">
+        <label for="clsTeacher">선생님 성함</label>
+        <input id="clsTeacher" class="input" type="text" maxlength="20" placeholder="예: 김선생님" />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="clsMasterPin">선생님 관리 암호</label>
+          <input id="clsMasterPin" class="input" type="text" inputmode="numeric" maxlength="4" value="0000" />
+        </div>
+        <div class="field">
+          <label for="clsStudentPin">학생 열람 암호</label>
+          <input id="clsStudentPin" class="input" type="text" inputmode="numeric" maxlength="4" value="1234" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="clsStudents">학생 명단</label>
+        <p class="field-hint">한 줄에 한 명씩 또는 쉼표로 편하게 붙여넣으세요. (예: 1 강건우, 2 김규린 또는 강건우, 김규린...)</p>
+        <textarea id="clsStudents" class="textarea" placeholder="1 강건우&#10;2 김규린&#10;3 김별&#10;..."></textarea>
+        <p id="detectCount" class="detect-count">현재 0명 감지됨</p>
+      </div>
+
+      <div id="createErr" class="modal-error"></div>
+
+      <div class="modal-actions">
+        <button id="createCancelBtn" class="back-btn" type="button">취소</button>
+        <button id="createSubmitBtn" class="primary-btn accent" type="button">롤링페이퍼 생성하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 생성 완료 모달 -->
+  <div id="doneModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>🎉 축하합니다!</h2>
+        <button id="doneCloseBtn" class="modal-close" type="button" aria-label="닫기">✕</button>
+      </div>
+      <p class="done-title">우리 반 전용 롤링페이퍼가 완성되었어요!</p>
+      <div id="doneLink" class="link-box"></div>
+      <div class="modal-actions">
+        <button id="copyLinkBtn" class="back-btn" type="button">링크 복사</button>
+        <button id="gotoClassBtn" class="primary-btn accent" type="button">우리 반 페이지로 이동</button>
+      </div>
+      <p class="modal-hint">NFC 태그에 이 링크를 등록하시면 바로 해당 반으로 연결됩니다.<br />링크를 잃어버리지 않게 카톡 '나와의 채팅'에 저장해 두셔도 좋아요.</p>
+    </div>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -592,31 +782,79 @@
       console.error('Firebase init failed', err);
     }
 
-    /* ---------- 명단 ---------- */
-    const STUDENT_PIN = '1234';
-    const MASTER_PIN = '0000';
-
-    const STUDENT_NAMES = [
+    /* ---------- 기본 학급 명단 (박수민 선생님 반) ---------- */
+    const DEFAULT_STUDENT_NAMES = [
       '강건우', '김규린', '김별', '김태운', '도예성',   // 1~5
       '박지유', '박현승', '박희망', '백진욱', '설유정',   // 6~10
       '안재우', '윤슬아', '이정우', '이한별', '장윤민',   // 11~15
       '전민재', '정아린', '정주원', '정혜원', '주영서',   // 16~20
       '차연우', '최서인', '최현준', '표수연', '함지연'    // 21~25
     ];
-    const PEOPLE = STUDENT_NAMES.map((name, i) => ({
-      id: String(i + 1),
-      numLabel: `${i + 1}번`,
-      name,
-      isTeacher: false,
-      pin: STUDENT_PIN
-    }));
-    PEOPLE.push({
-      id: 'teacher',
-      numLabel: '선생님',
-      name: '박수민 선생님',
-      isTeacher: true,
-      pin: MASTER_PIN
-    });
+
+    const DEFAULT_CLASS = {
+      classId: 'default',
+      isDefault: true,
+      title: '우리 반 1년',
+      teacherName: '박수민 선생님',
+      masterPin: '0000',
+      studentPin: '1234',
+      students: DEFAULT_STUDENT_NAMES
+    };
+
+    /* 현재 보고 있는 학급. class 파라미터가 있으면 Firestore에서 불러와 바꿔 끼운다. */
+    let currentClass = DEFAULT_CLASS;
+    let PEOPLE = [];
+
+    function buildPeople(cls) {
+      const list = (cls.students || []).map((name, i) => ({
+        id: String(i + 1),
+        numLabel: `${i + 1}번`,
+        name,
+        isTeacher: false,
+        pin: cls.studentPin
+      }));
+      list.push({
+        id: 'teacher',
+        numLabel: '선생님',
+        name: cls.teacherName,
+        isTeacher: true,
+        pin: cls.masterPin
+      });
+      return list;
+    }
+
+    function applyClass(cls) {
+      currentClass = cls;
+      PEOPLE = buildPeople(cls);
+
+      const heading = `${cls.title} 롤링페이퍼 🍀`;
+      document.title = heading;
+      document.querySelector('.board h1').textContent = heading;
+      document.querySelector('.board-badge').textContent = cls.isDefault
+        ? '2026 우리 반 NFC 추억집'
+        : `NFC 추억집 · ${cls.title}`;
+
+      if (cls.isDefault) {
+        setBanner('💡 친구들 암호는 선생님이 정해 주세요. 지금은 시험용으로 <b>1234</b>, 선생님 암호는 <b>0000</b>이에요.');
+      } else {
+        setBanner(`💡 친구들 공통 암호는 <b>${escapeHtml(cls.studentPin)}</b>이에요. 선생님은 오른쪽 위 <b>👩‍🏫 선생님</b> 버튼에서 관리 암호를 입력해 주세요.`);
+      }
+    }
+
+    function classFromDoc(classId, data) {
+      const students = (Array.isArray(data.students) ? data.students : [])
+        .map(s => String(s == null ? '' : s).trim())
+        .filter(Boolean);
+      return {
+        classId,
+        isDefault: false,
+        title: String(data.title || '우리 반').trim() || '우리 반',
+        teacherName: String(data.teacherName || '선생님').trim() || '선생님',
+        masterPin: String(data.masterPin || '0000').trim() || '0000',
+        studentPin: String(data.studentPin || '1234').trim() || '1234',
+        students
+      };
+    }
 
     /* ---------- 상태 ---------- */
     let currentPerson = null;
@@ -692,11 +930,15 @@
     /* ---------- 실시간 통계 ---------- */
     function listenStats() {
       if (!firebaseReady) return;
-      // stats/{사람id} 문서에 편지 개수만 따로 담아 둔다 (사진 없이 가볍게 읽기 위해)
+      // stats/{s_학급id_사람id} 문서에 편지 개수만 따로 담아 둔다 (사진 없이 가볍게 읽기 위해)
+      const prefix = 's_' + currentClass.classId + '_';
       db.collection('stats').onSnapshot(
         (snap) => {
           const next = {};
-          snap.docs.forEach(d => { next[d.id] = Number(d.data().count || 0); });
+          snap.docs.forEach(d => {
+            if (!d.id.startsWith(prefix)) return;   // 다른 반 집계·학급 설정 문서는 건너뛴다
+            next[d.id.slice(prefix.length)] = Number(d.data().count || 0);
+          });
           stats = next;
           renderRoster();
           if (currentPerson) updateCountBadge();
@@ -742,6 +984,12 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function homeUrl() {
+      return currentClass.classId === 'default'
+        ? location.pathname
+        : `${location.pathname}?class=${encodeURIComponent(currentClass.classId)}`;
+    }
+
     function goHome() {
       if (readSnapshotUnsub) { readSnapshotUnsub(); readSnapshotUnsub = null; }
       detailUnlocked = false;
@@ -751,7 +999,7 @@
       homeView.classList.remove('hidden');
       renderRoster();
       if (location.hash || location.search) {
-        history.replaceState(null, '', location.pathname);
+        history.replaceState(null, '', homeUrl());
       }
     }
 
@@ -794,7 +1042,10 @@
     function startReadListener() {
       if (!firebaseReady || !currentPerson) return;
       const pid = currentPerson.id;
-      readSnapshotUnsub = db.collection('notes').where('targetId', '==', pid).onSnapshot(
+      readSnapshotUnsub = db.collection('notes')
+        .where('classId', '==', currentClass.classId)
+        .where('targetId', '==', pid)
+        .onSnapshot(
         (snap) => {
           readNotes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           readNotes.sort((a, b) => {
@@ -955,7 +1206,7 @@
 
     /* ---------- 쓰기 ---------- */
     function bumpStats(batch, targetId, delta) {
-      const ref = db.collection('stats').doc(targetId);
+      const ref = db.collection('stats').doc(`s_${currentClass.classId}_${targetId}`);
       batch.set(ref, { count: firebase.firestore.FieldValue.increment(delta) }, { merge: true });
     }
 
@@ -991,6 +1242,7 @@
 
         const batch = db.batch();
         batch.set(noteRef, {
+          classId: currentClass.classId,
           targetId: currentPerson.id,
           from,
           body,
@@ -1060,7 +1312,7 @@
       const list = document.getElementById('adminFeedList');
       list.innerHTML = '<p class="empty-text">불러오는 중...</p>';
       try {
-        const snap = await db.collection('notes').get();
+        const snap = await db.collection('notes').where('classId', '==', currentClass.classId).get();
         const notes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         notes.sort((a, b) => {
           const ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
@@ -1141,7 +1393,7 @@
     document.getElementById('readUnlockBtn').addEventListener('click', () => {
       const pin = (document.getElementById('readPinInput').value || '').trim();
       if (!currentPerson) return;
-      if (pin === currentPerson.pin || pin === MASTER_PIN) {
+      if (pin === currentPerson.pin || pin === currentClass.masterPin) {
         detailUnlocked = true;
         document.getElementById('readPinErr').textContent = '';
         document.getElementById('readPinInput').value = '';
@@ -1164,7 +1416,7 @@
 
     document.getElementById('adminUnlockBtn').addEventListener('click', () => {
       const pin = (document.getElementById('adminPinInput').value || '').trim();
-      if (pin === MASTER_PIN) {
+      if (pin === currentClass.masterPin) {
         adminUnlocked = true;
         document.getElementById('adminPinErr').textContent = '';
         document.getElementById('adminPinInput').value = '';
@@ -1186,6 +1438,177 @@
 
     document.getElementById('adminRefreshBtn').addEventListener('click', loadAdminFeed);
 
+    /* ---------- 새 학급 만들기 ---------- */
+    const createModal = document.getElementById('createModal');
+    const doneModal = document.getElementById('doneModal');
+    const clsStudentsInput = document.getElementById('clsStudents');
+    const detectCountEl = document.getElementById('detectCount');
+    const createErrEl = document.getElementById('createErr');
+    let createdLink = '';
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    // "1 강건우", "1. 김규린", "2번 김별", "김나리, 박도현" 처럼 번호가 붙어 있어도 이름만 남긴다
+    const ROSTER_HEADERS = ['번호', '이름', '성명', '번호이름', '번호이름번', 'no', 'no.', 'name', '번호 이름', '순번'];
+
+    function parseStudents(raw) {
+      const out = [];
+      String(raw || '')
+        .split(/[\n\r,;·•|\t]+/)
+        .forEach(part => {
+          let s = part.trim();
+          if (!s) return;
+          s = s.replace(/^[-–—*]\s*/, '');
+          s = s.replace(/^\d+\s*(?:번|호)?\s*[.)\-:：]?\s*/, '');
+          s = s.replace(/^[-–—*]\s*/, '').replace(/\s+/g, ' ').trim();
+          if (!s) return;
+          if (ROSTER_HEADERS.includes(s.toLowerCase())) return;   // "번호 이름" 같은 표 머리글은 건너뛴다
+          out.push(s);
+        });
+      return out;
+    }
+
+    function updateDetectCount() {
+      const names = parseStudents(clsStudentsInput.value);
+      if (!names.length) {
+        detectCountEl.textContent = '현재 0명 감지됨';
+        detectCountEl.classList.remove('has');
+        return;
+      }
+      const preview = names.length > 5
+        ? `${names.slice(0, 5).join(', ')} 외 ${names.length - 5}명`
+        : names.join(', ');
+      detectCountEl.textContent = `현재 ${names.length}명 감지됨 · ${preview}`;
+      detectCountEl.classList.add('has');
+    }
+
+    function openModal(el) {
+      el.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(el) {
+      el.classList.add('hidden');
+      if (createModal.classList.contains('hidden') && doneModal.classList.contains('hidden')) {
+        document.body.style.overflow = '';
+      }
+    }
+
+    function openCreateModal() {
+      document.getElementById('clsTitle').value = '';
+      document.getElementById('clsTeacher').value = '';
+      document.getElementById('clsMasterPin').value = '0000';
+      document.getElementById('clsStudentPin').value = '1234';
+      clsStudentsInput.value = '';
+      createErrEl.textContent = '';
+      updateDetectCount();
+      openModal(createModal);
+      setTimeout(() => { try { document.getElementById('clsTitle').focus(); } catch (e) {} }, 60);
+    }
+
+    function classLink(classId) {
+      const base = location.pathname.replace(/index\.html?$/i, '');
+      return `${location.origin}${base}?class=${encodeURIComponent(classId)}`;
+    }
+
+    function createFail(msg, fieldId) {
+      createErrEl.textContent = msg;
+      if (fieldId) {
+        const el = document.getElementById(fieldId);
+        if (el) el.focus();
+      }
+    }
+
+    async function createClass() {
+      const title = (document.getElementById('clsTitle').value || '').trim();
+      const teacherName = (document.getElementById('clsTeacher').value || '').trim();
+      const masterPin = (document.getElementById('clsMasterPin').value || '').trim() || '0000';
+      const studentPin = (document.getElementById('clsStudentPin').value || '').trim() || '1234';
+      const students = parseStudents(clsStudentsInput.value);
+
+      if (!title) return createFail('학급 이름을 적어 주세요.', 'clsTitle');
+      if (!teacherName) return createFail('선생님 성함을 적어 주세요.', 'clsTeacher');
+      if (!/^\d{4}$/.test(masterPin)) return createFail('선생님 관리 암호는 숫자 4자리로 정해 주세요.', 'clsMasterPin');
+      if (!/^\d{4}$/.test(studentPin)) return createFail('학생 열람 암호는 숫자 4자리로 정해 주세요.', 'clsStudentPin');
+      if (!students.length) return createFail('학생 명단을 한 명 이상 넣어 주세요.', 'clsStudents');
+      if (!firebaseReady) return createFail('저장소에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+
+      createErrEl.textContent = '';
+      const btn = document.getElementById('createSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = '만드는 중...';
+
+      try {
+        const classId = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        await db.collection('stats').doc('class_' + classId).set({
+          id: classId,
+          title,
+          teacherName,
+          masterPin,
+          studentPin,
+          students,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        createdLink = classLink(classId);
+        document.getElementById('doneLink').textContent = createdLink;
+        closeModal(createModal);
+        openModal(doneModal);
+      } catch (err) {
+        console.error('class create failed', err);
+        createErrEl.textContent = '학급을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '롤링페이퍼 생성하기';
+      }
+    }
+
+    async function copyLink() {
+      if (!createdLink) return;
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(createdLink);
+        ok = true;
+      } catch (err) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = createdLink;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-1000px';
+          document.body.appendChild(ta);
+          ta.select();
+          ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (err2) {
+          ok = false;
+        }
+      }
+      showToast(ok ? '복사되었습니다!' : '링크를 길게 눌러 복사해 주세요.');
+    }
+
+    document.getElementById('createClassBtn').addEventListener('click', openCreateModal);
+    document.getElementById('createCloseBtn').addEventListener('click', () => closeModal(createModal));
+    document.getElementById('createCancelBtn').addEventListener('click', () => closeModal(createModal));
+    document.getElementById('createSubmitBtn').addEventListener('click', createClass);
+    document.getElementById('doneCloseBtn').addEventListener('click', () => closeModal(doneModal));
+    document.getElementById('copyLinkBtn').addEventListener('click', copyLink);
+    document.getElementById('gotoClassBtn').addEventListener('click', () => {
+      if (createdLink) location.href = createdLink;
+    });
+    clsStudentsInput.addEventListener('input', updateDetectCount);
+    createModal.addEventListener('click', (e) => { if (e.target === createModal) closeModal(createModal); });
+    doneModal.addEventListener('click', (e) => { if (e.target === doneModal) closeModal(doneModal); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (!createModal.classList.contains('hidden')) closeModal(createModal);
+      else if (!doneModal.classList.contains('hidden')) closeModal(doneModal);
+    });
+
     /* ---------- 시작 ---------- */
     function initialPersonFromUrl() {
       const params = new URLSearchParams(location.search);
@@ -1193,23 +1616,101 @@
       if (!raw && location.hash) raw = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
       if (!raw) return null;
       const key = raw.trim().toLowerCase();
-      if (key === 'teacher' || key === 't' || key === '선생님' || key === '0' || key === '26') return 'teacher';
+      if (key === 'teacher' || key === 't' || key === '선생님' || key === '0') return 'teacher';
       const n = parseInt(key.replace(/[^0-9]/g, ''), 10);
-      if (!isNaN(n) && n >= 1 && n <= 25) return String(n);
+      if (isNaN(n)) return null;
+      const studentCount = PEOPLE.filter(p => !p.isTeacher).length;
+      if (n >= 1 && n <= studentCount) return String(n);
+      if (n === studentCount + 1) return 'teacher';
       return null;
     }
 
-    renderRoster();
-    if (!firebaseReady) {
-      setBanner('⚠️ 저장소에 연결하지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.', true);
-    } else {
-      listenStats();
+    function showUnavailable(titleText, message, isError) {
+      document.title = titleText;
+      document.querySelector('.board h1').textContent = titleText;
+      document.querySelector('.board-badge').textContent = 'NFC 추억집';
+      document.querySelector('.board p').textContent = '학급 링크를 다시 확인해 주세요.';
+      setBanner('⚠️ ' + message, !!isError);
+      document.getElementById('adminToggleBtn').classList.add('hidden');
+
+      homeView.innerHTML = '';
+      const panel = document.createElement('div');
+      panel.className = 'panel missing-panel';
+
+      const icon = document.createElement('div');
+      icon.className = 'lock-icon';
+      icon.textContent = '🔍';
+
+      const h = document.createElement('h3');
+      h.textContent = titleText;
+
+      const p = document.createElement('p');
+      p.className = 'empty-text';
+      p.textContent = message;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'primary-btn';
+      btn.style.marginTop = '14px';
+      btn.textContent = '기본 학급으로 이동';
+      btn.addEventListener('click', () => { location.href = location.pathname; });
+
+      panel.append(icon, h, p, btn);
+      homeView.appendChild(panel);
     }
 
-    const startPerson = initialPersonFromUrl();
-    if (startPerson) {
-      setTimeout(() => openPerson(startPerson), 60);
+    async function init() {
+      const params = new URLSearchParams(location.search);
+      const requested = (params.get('class') || '').trim();
+      const wantsClass = !!requested && requested !== 'default';
+
+      if (!firebaseReady) {
+        if (wantsClass) {
+          showUnavailable('학급 정보를 불러오지 못했어요', '저장소에 연결하지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.', true);
+          return;
+        }
+        applyClass(DEFAULT_CLASS);
+        renderRoster();
+        setBanner('⚠️ 저장소에 연결하지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.', true);
+        return;
+      }
+
+      if (wantsClass) {
+        let data = null;
+        let readError = null;
+        try {
+          const snap = await db.collection('stats').doc('class_' + requested).get();
+          data = snap.exists ? snap.data() : null;
+        } catch (err) {
+          readError = err;
+          console.error('class load failed', err);
+        }
+
+        if (readError) {
+          showUnavailable('학급 정보를 불러오지 못했어요', '인터넷 연결을 확인한 뒤 새로고침해 주세요.', true);
+          return;
+        }
+
+        const cls = data ? classFromDoc(requested, data) : null;
+        if (!cls || !cls.students.length) {
+          showUnavailable('학급을 찾을 수 없어요', '존재하지 않거나 삭제된 학급 링크입니다.', true);
+          return;
+        }
+        applyClass(cls);
+      } else {
+        applyClass(DEFAULT_CLASS);
+      }
+
+      renderRoster();
+      listenStats();
+
+      const startPerson = initialPersonFromUrl();
+      if (startPerson) {
+        setTimeout(() => openPerson(startPerson), 80);
+      }
     }
+
+    init();
   </script>
 </body>
 </html>

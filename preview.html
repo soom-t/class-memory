@@ -663,13 +663,13 @@
     <div id="adminView" class="hidden" style="margin-top:14px;">
       <div class="back-row">
         <button id="adminBackBtn" class="back-btn" type="button">← 출석부로</button>
-        <span style="font-size:13px;color:var(--muted);">전체 편지·사진 관리</span>
+        <span style="font-size:13px;color:var(--muted);">우리 반 편지·사진 관리</span>
       </div>
       <div id="adminLockPanel" class="panel">
         <div class="lock-box">
           <div class="lock-icon">👩‍🏫</div>
           <h3>선생님 관리자 모드</h3>
-          <p>선생님 암호를 입력하면 올라온 모든 편지와 사진을 확인하고 삭제할 수 있어요.</p>
+          <p>선생님 암호를 입력하면 우리 반에 올라온 모든 편지와 사진을 확인하고 삭제할 수 있어요.</p>
           <div class="pin-row">
             <input id="adminPinInput" class="input" type="password" inputmode="numeric" maxlength="8" placeholder="••••" />
             <button id="adminUnlockBtn" type="button">열기</button>
@@ -679,7 +679,7 @@
       </div>
       <div id="adminFeedPanel" class="panel hidden">
         <div class="feed-header">
-          <h3>전체 올라온 기록 (<span id="adminTotalCount">0</span>)</h3>
+          <h3>우리 반 올라온 기록 (<span id="adminTotalCount">0</span>)</h3>
           <div style="display:flex;gap:6px;">
             <button id="adminRefreshBtn" class="back-btn" type="button" style="padding:6px 10px;font-size:12px;">새로고침</button>
             <button id="adminLockAgainBtn" class="back-btn" type="button" style="padding:6px 10px;font-size:12px;">잠그기</button>
@@ -1629,6 +1629,7 @@
       document.title = titleText;
       document.querySelector('.board h1').textContent = titleText;
       document.querySelector('.board-badge').textContent = 'NFC 추억집';
+      document.querySelector('.board p').textContent = '학급 링크를 다시 확인해 주세요.';
       setBanner('⚠️ ' + message, !!isError);
       document.getElementById('adminToggleBtn').classList.add('hidden');
 
