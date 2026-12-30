@@ -19,6 +19,8 @@
       --chalk-ink: #FDFBF7;
       --accent: #D96B43;
       --accent-soft: #FCECE5;
+      --mint-soft: #DCF3E8;
+      --mint-ink: #1E6B50;
       --danger: #C93B3B;
       --danger-soft: #FDECEC;
       --shadow: 0 6px 20px rgba(36, 33, 29, 0.06);
@@ -37,6 +39,8 @@
         --chalk-ink: #F8F6F1;
         --accent: #E8825B;
         --accent-soft: #3B2820;
+        --mint-soft: #24443A;
+        --mint-ink: #9FE0C2;
         --danger: #E56464;
         --danger-soft: #3A2222;
         --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
@@ -134,6 +138,7 @@
     /* 내 이름 상태 바 */
     .me-bar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
@@ -172,6 +177,20 @@
     }
 
     .me-btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* 내가 쓴 친구 요약 (내 이름 바 아래 한 줄) */
+    .sent-summary {
+      flex: 1 0 100%;
+      background: var(--mint-soft);
+      color: var(--mint-ink);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+      word-break: keep-all;
+    }
 
     .search-input {
       flex: 1;
@@ -236,6 +255,18 @@
       line-height: 1.5;
       padding: 1px 6px;
       border-radius: 999px;
+    }
+
+    .sent-badge {
+      display: inline-block;
+      background: var(--mint-soft);
+      color: var(--mint-ink);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.5;
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     .num-pill {
@@ -834,6 +865,7 @@
       <div id="meBar" class="me-bar">
         <div id="meText" class="me-text">👋 아직 내 이름을 고르지 않았어요</div>
         <button id="meBtn" class="me-btn accent" type="button">내 이름 고르기</button>
+        <div id="sentSummary" class="sent-summary hidden"></div>
       </div>
       <div id="rosterToolbar" class="toolbar">
         <input id="searchInput" class="search-input" type="search" placeholder="번호나 이름으로 친구 찾기..." />
@@ -1146,6 +1178,7 @@
     function applyClass(cls) {
       currentClass = cls;
       PEOPLE = buildPeople(cls);
+      resetMySent();
 
       const heading = `${cls.title} 롤링페이퍼 🍀`;
       document.title = heading;
@@ -1189,6 +1222,11 @@
     let stats = {};                 // {personId: count}
     let readSnapshotUnsub = null;
     let readNotes = [];
+    let mySentIds = new Set();      // 내가 편지를 보낸 친구 targetId (지금 선택한 내 이름 기준)
+    let mySentOwner = '';           // mySentIds가 어떤 반·사람 기준인지 (classId|personId)
+    let mySentLoading = '';         // 지금 불러오는 중인 기준 키
+    let mySentReady = false;        // 서버에서 한 번 읽어 왔는지
+    let mySentReqToken = 0;         // 이름이 바뀌면 늦게 도착한 응답을 버리기 위한 번호
 
     /* ---------- DOM ---------- */
     const homeView = document.getElementById('homeView');
@@ -1203,6 +1241,7 @@
     const fromSelect = document.getElementById('fromSelect');
     const identityModal = document.getElementById('identityModal');
     const identityGrid = document.getElementById('identityGrid');
+    const sentSummaryEl = document.getElementById('sentSummary');
 
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -1266,6 +1305,117 @@
         meBtn.textContent = '내 이름 고르기';
         meBtn.classList.add('accent');
       }
+      renderSentSummary();
+    }
+
+    /* ---------- 내가 쓴 친구 (이미 편지를 보낸 친구 표시) ---------- */
+    function sentKey(p) {
+      return currentClass.classId + '|' + (p ? p.id : '');
+    }
+
+    function resetMySent() {
+      mySentReqToken++;
+      mySentIds = new Set();
+      mySentOwner = '';
+      mySentLoading = '';
+      mySentReady = false;
+    }
+
+    // notes.from 에 저장되는 보내는 사람 문자열.
+    // 지금은 "1번 강건우" / "박수민 선생님"(personLabel) 형식으로 저장되고,
+    // 혹시 예전처럼 번호 없는 이름("강건우")으로 저장된 것이 있어도 같이 잡는다.
+    function sentLabels(p) {
+      const out = [];
+      if (!p) return out;
+      const label = personLabel(p);
+      if (label) out.push(label);
+      const name = String(p.name || '').trim();
+      if (name && out.indexOf(name) === -1) out.push(name);
+      return out;
+    }
+
+    // 현재 선택된 내 이름으로 보낸 편지의 targetId만 모은다 (편지 내용·다른 사람 발신자는 보지 않는다)
+    async function loadMySent() {
+      if (isCreateMode) return;
+      const p = personById(getMyId());
+      if (!p) { renderSentSummary(); return; }
+      const key = sentKey(p);
+      if (mySentOwner !== key) {
+        mySentOwner = key;
+        mySentIds = new Set();
+        mySentReady = false;
+      }
+      const token = ++mySentReqToken;
+      mySentLoading = key;
+      renderSentSummary();
+      if (!firebaseReady) { mySentLoading = ''; renderSentSummary(); return; }
+      try {
+        const snap = await db.collection('notes').where('classId', '==', currentClass.classId).get();
+        if (token !== mySentReqToken) return;   // 그사이 내 이름이 바뀌었으면 버린다
+        const labels = sentLabels(p);
+        const ids = new Set();
+        snap.docs.forEach(d => {
+          const n = d.data() || {};
+          if (n.targetId == null) return;
+          const from = typeof n.from === 'string' ? n.from.trim() : '';
+          if (labels.indexOf(from) !== -1) ids.add(String(n.targetId));
+        });
+        // 불러오는 사이 이 화면에서 새로 보낸 친구가 있으면 함께 남긴다
+        mySentIds.forEach(id => ids.add(id));
+        mySentIds = ids;
+        mySentOwner = key;
+        mySentReady = true;
+        mySentLoading = '';
+        renderRoster();
+        renderSentSummary();
+      } catch (err) {
+        if (token !== mySentReqToken) return;
+        mySentLoading = '';
+        console.warn('my sent load failed', err);
+        renderSentSummary();
+      }
+    }
+
+    function renderSentSummary() {
+      if (!sentSummaryEl) return;
+      const p = isCreateMode ? null : personById(getMyId());
+      if (!p) {
+        sentSummaryEl.classList.add('hidden');
+        sentSummaryEl.textContent = '';
+        return;
+      }
+      const key = sentKey(p);
+      if (mySentLoading === key && mySentOwner === key && !mySentReady) {
+        sentSummaryEl.textContent = '✅ 내가 쓴 친구: 확인 중...';
+        sentSummaryEl.classList.remove('hidden');
+        return;
+      }
+      if (mySentOwner !== key || (!mySentReady && mySentIds.size === 0)) {
+        sentSummaryEl.classList.add('hidden');
+        sentSummaryEl.textContent = '';
+        return;
+      }
+      const total = Math.max(0, PEOPLE.length - 1);   // 본인 제외 (선생님을 골라도 25명)
+      const sentCount = PEOPLE.filter(q => q.id !== p.id && mySentIds.has(q.id)).length;
+      sentSummaryEl.textContent = `✅ 내가 쓴 친구: ${sentCount} / ${total}명`;
+      sentSummaryEl.classList.remove('hidden');
+    }
+
+    // 방금 편지를 보낸 친구를 다시 읽지 않고 바로 표시에 반영한다
+    function markSentLocally(targetId) {
+      const p = isCreateMode ? null : personById(getMyId());
+      if (!p || targetId == null) return;
+      const tid = String(targetId);
+      if (tid === p.id) return;
+      const key = sentKey(p);
+      if (mySentOwner !== key) {
+        mySentOwner = key;
+        mySentIds = new Set();
+        mySentReady = false;
+      }
+      mySentIds.add(tid);
+      renderRoster();
+      renderSentSummary();
     }
 
     function renderSenderOptions() {
@@ -1495,6 +1645,7 @@
       renderRoster();
       syncSenderSelect();
       updateLockHint();
+      loadMySent();
       showToast(toastMsg || (p.isTeacher ? `${p.name}으로 선택했어요!` : `${personLabel(p)} 친구로 선택했어요!`));
     }
 
@@ -1565,6 +1716,8 @@
       if (isCreateMode) { rosterGrid.innerHTML = ''; return; }   // 배포용 화면에는 기본 반 명단을 그리지 않는다
       const q = (searchInput.value || '').trim().toLowerCase();
       const mine = getMyId();
+      const mineP = personById(mine);
+      const sentActive = !!(mineP && mySentOwner === sentKey(mineP));
       rosterGrid.innerHTML = '';
 
       PEOPLE.filter(p => !q || p.name.toLowerCase().includes(q) || p.numLabel.toLowerCase().includes(q))
@@ -1592,6 +1745,12 @@
             meBadge.className = 'me-badge';
             meBadge.textContent = '나';
             card.appendChild(meBadge);
+          }
+          if (sentActive && p.id !== mine && mySentIds.has(p.id)) {
+            const sentBadge = document.createElement('span');
+            sentBadge.className = 'sent-badge';
+            sentBadge.textContent = '✓ 썼음';
+            card.appendChild(sentBadge);
           }
           card.addEventListener('click', () => openPerson(p.id));
           rosterGrid.appendChild(card);
@@ -1931,6 +2090,8 @@
         document.getElementById('photoInput').value = '';
         document.getElementById('previewWrap').classList.add('hidden');
         showToast('편지를 남겼어요! 💌');
+        const sender = personById(getMyId());
+        if (sender && sentLabels(sender).indexOf(from) !== -1) markSentLocally(currentPerson.id);
         if (detailUnlocked) renderReadPanel();
       } catch (err) {
         console.error('submit failed', err);
@@ -2557,6 +2718,7 @@
 
       renderRoster();
       listenStats();
+      loadMySent();
 
       const startPerson = initialPersonFromUrl();
       if (startPerson) {
